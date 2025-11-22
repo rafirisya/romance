@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kenangan Kita — Muhammad Rafli ❤️ Melda</title>
+
+<!-- Fonts & icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+:root{
+  --bg-1: #0b0710;
+  --bg-2: #140a14;
+  --accent: #ff6fb5;
+  --accent-2: #ffd2e8;
+  --glass: rgba(255,255,255,0.06);
+  --card: rgba(255,255,255,0.04);
+  --muted: rgba(255,255,255,0.55);
+  --glass-2: rgba(255, 250, 250, 0.03);
+}
+
+/* Reset */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; background: radial-gradient(1200px 600px at 10% 10%, rgba(255,220,240,0.05), transparent), linear-gradient(180deg,var(--bg-1),var(--bg-2)); color: #fff; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+a{color:inherit;text-decoration:none}
+
+/* Cinematic header */
+.header {
+  position:sticky; top:0; z-index:100;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:18px 28px; gap:12px;
+  background: linear-gradient(180deg, rgba(11,7,16,0.6), rgba(11,7,16,0.35));
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  backdrop-filter: blur(6px) saturate(120%);
+}
+.brand {display:flex;align-items:center; gap:12px}
+.logo {
+  width:56px;height:56px;border-radius:12px;
+  background: linear-gradient(135deg,#fffafc,#ffeef8);
+  display:grid; place-items:center; color:var(--accent); font-weight:800; font-size:20px; box-shadow: 0 10px 40px rgba(255,111,181,0.08);
+}
+
+/* Nav */
+.nav {display:flex;gap:10px; align-items:center}
+.nav button{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--accent-2);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+.nav button:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(255,111,181,0.06);}
+
+/* Layout sections */
+.container{max-width:1200px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns: 1fr 380px; gap:24px;}
+.section {background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px;border-radius:14px;box-shadow: 0 20px 60px rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.02)}
+.hero {grid-column:1 / -1; display:flex; gap:18px; align-items:center; padding:28px 36px; border-radius:16px; overflow:hidden; position:relative;}
+.hero .left{flex:1}
+.title {font-size:28px;font-weight:800; letter-spacing:-0.02em; margin:0 0 6px 0}
+.subtitle{color:var(--muted); margin:0 0 14px 0}
+.hero .actions{display:flex; gap:10px; flex-wrap:wrap}
+.bigbtn{background:linear-gradient(90deg,var(--accent),#ff9cc9); color:#14030a;border:none;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 12px 40px rgba(255,111,181,0.12)}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06); color:var(--accent-2);}
+
+/* cinematic background accents */
+.hero::after{
+  content:"";
+  position:absolute; right:-10%; top:-30%; width:600px;height:600px;
+  background: radial-gradient(circle at 30% 30%, rgba(255,100,180,0.08), transparent 20%), radial-gradient(circle at 70% 70%, rgba(255,200,240,0.04), transparent 30%);
+  transform: rotate(20deg);
+  filter: blur(30px);
+}
+
+/* left column components */
+.gallery-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px}
+.photo{position:relative;border-radius:12px; overflow:hidden; height:110px; background:linear-gradient(180deg,#fff6fa, #fff1f6)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.meta{position:absolute;left:8px;bottom:8px;background:linear-gradient(90deg,rgba(0,0,0,0.35),rgba(0,0,0,0.2)); padding:6px 8px;border-radius:8px;font-size:12px}
+
+/* timeline */
+.timeline{display:flex;flex-direction:column;gap:12px}
+.timeline-item{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01)); padding:12px;border-radius:10px;border-left:4px solid rgba(255,111,181,0.08)}
+
+/* right column widgets */
+.widget{margin-bottom:16px}
+.small{font-size:13px;padding:8px 10px}
+
+/* modals */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(2,2,2,0.5),rgba(2,2,2,0.7));z-index:200}
+.mcard{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.03); width:92%; max-width:720px; color:#fff}
+
+/* fancy inputs */
+.input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff}
+
+/* map */
+#map{width:100%;height:320px;border-radius:10px;border:1px solid rgba(255,255,255,0.04)}
+
+/* chat / bubbles */
+.chat{height:220px; overflow:auto; padding:12px; border-radius:10px; background:linear-gradient(180deg, rgba(255,250,250,0.02), rgba(255,240,250,0.01))}
+.bubble{display:inline-block;padding:8px 12px;border-radius:16px;max-width:75%;margin-bottom:8px}
+.me{background:linear-gradient(90deg,#ffdff2,#ffeef8); color:#14030a; margin-left:auto}
+.bot{background:linear-gradient(90deg,#2a0b1a,#401223); color:#fff}
+
+/* gadgets */
+.controls-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;flex-direction:column;gap:6px}
+
+/* ========== DELETE ANIMATION (UNIVERSAL) ========== */
+/* Cinematic dissolve (fade/blur/scale/slide) */
+@keyframes deleteDissolve {
+  0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+  50% { opacity: 0.65; transform: translateY(-6px) scale(0.98); filter: blur(3px); }
+  100% { opacity: 0; transform: translateY(18px) scale(0.85); filter: blur(8px); }
+}
+.delete-anim {
+  animation: deleteDissolve 0.55s cubic-bezier(.2,.8,.2,1) forwards;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+/* Sakura particles for delete */
+.sakura-petal {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: rgba(255,150,190,0.95);
+  border-radius: 70% 30% 70% 30%;
+  opacity: 1;
+  transform-origin: center;
+  animation: petalFall 0.9s linear forwards;
+}
+@keyframes petalFall {
+  0% { transform: translate(0,0) rotate(0deg) scale(1); opacity:1; }
+  100% { transform: translate(-40px,70px) rotate(180deg) scale(0.7); opacity:0; }
+}
+
+/* responsive */
+@media (max-width:1000px){
+  .container{grid-template-columns:1fr}
+  .hero{flex-direction:column;align-items:flex-start}
+}
+footer{opacity:0.6;text-align:center;padding:18px 0}
+</style>
+</head>
+<body>
+
+<!-- SAKURA CANVAS -->
+<canvas id="sakura" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3"></canvas>
+
+<!-- HEADER / NAV -->
+<header class="header">
+  <div class="brand">
+    <div class="logo">SR</div>
+    <div>
+      <div style="font-weight:800">Muhammad Rafli ❤️ Melda</div>
+      <div style="font-size:12px;color:var(--muted)">Cinematic Memories — Single Page</div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Main nav">
+    <button data-scroll="#hero">Home</button>
+    <button data-scroll="#gallerySection">Galeri</button>
+    <button data-scroll="#timelineSection">Timeline</button>
+    <button data-scroll="#musicSection">Musik</button>
+    <button data-scroll="#mapSection">Map</button>
+    <button data-scroll="#diarySection">Diary</button>
+    <button data-scroll="#gamesSection">Games</button>
+    <button data-scroll="#capsuleSection">Capsule</button>
+    <button id="openSettings" class="ghost">Settings</button>
+  </nav>
+</header>
+
+<!-- MAIN LAYOUT -->
+<main class="container">
+
+  <!-- HERO -->
+  <section id="hero" class="hero section">
+    <div class="left">
+      <div class="title">Kenangan Kita — A Cinematic Love Album</div>
+      <div class="subtitle">Simpan foto, suara, peta, pesan tertunda, lagu, dan momen berharga. Semua lokal & aman di browser ini.</div>
+      <div class="actions">
+        <button class="bigbtn" id="btnAddPhoto">Tambah Foto</button>
+        <button class="bigbtn ghost" id="btnSlideshow">Mulai Slideshow</button>
+        <button class="bigbtn ghost" id="btnRecord">Rekam Suara</button>
+        <button class="bigbtn ghost" id="btnMap">Tambah Lokasi</button>
+      </div>
+      <div style="height:8px"></div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div style="background:linear-gradient(90deg,var(--accent),#ff9cc9); padding:8px 10px; border-radius:8px; color:#14030a;font-weight:700">Sakura Theme · Cinematic</div>
+        <div style="color:var(--muted); font-size:13px">Password default: <strong>love123</strong> (Settings → Ubah)</div>
+      </div>
+    </div>
+    <div style="width:380px; height:240px; border-radius:14px; overflow:hidden; box-shadow: 0 20px 80px rgba(0,0,0,0.6)">
+      <img id="heroPreview" src="" alt="hero" style="width:100%;height:100%;object-fit:cover;display:block;filter:contrast(105%)">
+    </div>
+  </section>
+
+  <!-- LEFT: Gallery & Timeline & Extra -->
+  <section id="gallerySection" class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-weight:700">Galeri Kenangan</div>
+      <div style="color:var(--muted);font-size:13px" id="countPhotos">0 foto</div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <input id="fileInput" type="file" accept="image/*" style="display:none">
+      <button class="bigbtn small" id="uploadBtn">Upload Foto</button>
+      <select id="albumSel" class="input" style="width:200px">
+        <option value="__all">Semua Album</option>
+      </select>
+      <button class="ghost small" id="createAlbumBtn">Buat Album</button>
+      <input id="searchPhoto" class="input" placeholder="Cari..." style="width:180px">
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid"></div>
+
+    <hr style="border:none;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0.02),transparent);margin:18px 0">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-weight:700">Timeline Kenangan</div>
+      <div style="color:var(--muted);font-size:13px">Simpan cerita singkat tiap momen</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <textarea id="timelineText" class="input" placeholder="Tulis cerita..."></textarea>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="bigbtn small" id="addTimelineBtn">Tambah</button>
+        <button class="ghost small" id="clearTimelineBtn">Hapus Semua</button>
+      </div>
+    </div>
+    <div class="timeline" id="timelineList"></div>
+  </section>
+
+  <!-- RIGHT: Widgets column -->
+  <aside>
+    <!-- Music -->
+    <div class="section widget" id="musicSection">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-weight:700">Musik & YouTube</div>
+        <div style="color:var(--muted);font-size:13px">Tempel link YouTube atau mp3</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="ytInput" class="input" placeholder="Link YouTube atau ID" />
+        <button class="bigbtn small" id="setYt">Set</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <audio id="audioPlayer" controls style="width:100%"></audio>
+      </div>
+      <iframe id="ytFrame" style="width:0;height:0;border:0;visibility:hidden" allow="autoplay; encrypted-media"></iframe>
+      <div style="display:flex;gap:8px;justify-content:space-between">
+        <button class="ghost small" id="showYtPreview">Preview</button>
+        <button class="ghost small" id="muteToggle">Mute Iframe</button>
+      </div>
+    </div>
+
+    <!-- Countdown / Anniversary -->
+    <div class="section widget" id="countdownWidget">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-weight:700">Anniversary</div>
+        <div style="color:var(--muted);font-size:13px">Countdown & set tanggal</div>
+      </div>
+      <div id="countdownDisplay" style="font-size:16px;font-weight:700;margin-bottom:8px">Belum di-set</div>
+      <div style="display:flex;gap:8px">
+        <input id="annivInput" type="date" class="input">
+        <button class="bigbtn small" id="setAnnivBtn">Simpan</button>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="section widget" id="mapSection">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-weight:700">Love Journey Map</div>
+        <div style="color:var(--muted);font-size:13px">Tambah pin momen</div>
+      </div>
+      <div id="map"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="locName" class="input" placeholder="Nama lokasi (mis. Tempat pertama ketemu)">
+        <button class="bigbtn small" id="addPinBtn">Tambah Pin</button>
+      </div>
+    </div>
+
+    <!-- Diary -->
+    <div class="section widget" id="diarySection">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-weight:700">Mood Diary</div>
+        <div style="color:var(--muted);font-size:13px">Catat perasaan harian</div>
+      </div>
+      <input id="diaryDate" type="date" class="input" />
+      <textarea id="diaryText" class="input" placeholder="Tulis perasaan, beri emoji..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="bigbtn small" id="saveDiary">Simpan</button>
+        <button class="ghost small" id="viewDiary">Lihat</button>
+      </div>
+      <div id="diaryList" style="margin-top:8px;color:var(--muted)"></div>
+    </div>
+
+    <!-- Chat & Bot -->
+    <div class="section widget">
+      <div style="font-weight:700;margin-bottom:8px">Chat Bubble Story</div>
+      <div class="chat" id="chatBox"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="chatInput" class="input" placeholder="Kirim pesan cerita...">
+        <button class="bigbtn small" id="sendChat">Kirim</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Extra sections: games, capsule, voice recorder -->
+  <section id="gamesSection" class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-weight:700">Mini Games Couple</div>
+      <div style="color:var(--muted);font-size:13px">Main & simpan skor</div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008)); padding:12px;border-radius:10px">
+        <div style="font-weight:700;margin-bottom:8px">Tebak Pilihan Pasangan</div>
+        <div class="kv">
+          <input id="guessQ" class="input" placeholder="Pertanyaan (mis. Makanan favorit)"/>
+          <input id="guessA" class="input" placeholder="Jawaban pasangan (mis. Sushi)"/>
+          <button class="bigbtn small" id="saveQA">Simpan Jawaban</button>
+          <button class="ghost small" id="playGuess">Main Tebak</button>
+          <div id="guessResult" style="margin-top:8px;color:var(--muted)"></div>
+        </div>
+      </div>
+
+      <div style="flex:1;min-width:220px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008)); padding:12px;border-radius:10px">
+        <div style="font-weight:700;margin-bottom:8px">Puzzle Foto (Slide to reveal)</div>
+        <div style="height:120px;border-radius:10px;overflow:hidden; position:relative" id="puzzleArea">
+          <img id="puzzleImg" src="" style="width:100%;height:100%;object-fit:cover;filter:grayscale(0.1)">
+          <div id="puzzleCover" style="position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg, rgba(11,7,16,0.9), rgba(11,7,16,0.6));width:60%;transition:width .3s"></div>
+        </div>
+        <input type="range" id="puzzleRange" min="0" max="100" value="60" style="width:100%;margin-top:8px">
+      </div>
+    </div>
+  </section>
+
+  <section id="capsuleSection" class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-weight:700">Love Time Capsule</div>
+      <div style="color:var(--muted);font-size:13px">Tulis pesan & kunci sampai tanggal tertentu</div>
+    </div>
+    <input id="capsuleUnlock" type="date" class="input" />
+    <textarea id="capsuleText" class="input" placeholder="Tulis pesan yang akan terkunci..."></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="bigbtn small" id="saveCapsule">Simpan Capsule</button>
+      <button class="ghost small" id="openCapsule">Buka Capsule</button>
+    </div>
+    <div id="capsuleArea" style="margin-top:12px;color:var(--muted)"></div>
+  </section>
+
+  <section id="voiceSection" class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-weight:700">Voice Recorder</div>
+      <div style="color:var(--muted);font-size:13px">Rekam pesan suara</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="bigbtn small" id="startRec">Start</button>
+      <button class="ghost small" id="stopRec">Stop</button>
+      <button class="ghost small" id="playRec">Play Last</button>
+      <button class="ghost small" id="saveRecBtn">Save</button>
+    </div>
+    <div id="recList" style="margin-top:8px;color:var(--muted)"></div>
+  </section>
+
+  <section id="aiSection" class="section">
+    <div style="font-weight:700;margin-bottom:8px">AI Love Letter Generator (templated)</div>
+    <div style="display:flex;gap:8px">
+      <input id="aiName" class="input" placeholder="Nama pasangan (contoh: Melda)" />
+      <input id="aiTone" class="input" placeholder="Tone (romantis, lucu, puitis)" />
+      <button class="bigbtn small" id="genAi">Generate</button>
+    </div>
+    <textarea id="aiOut" class="input" style="height:120px;margin-top:8px"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="bigbtn small" id="saveAi">Simpan Surat</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>© Kenangan Kita — Disimpan di browser · Cinematic UI</footer>
+
+<!-- SETTINGS MODAL -->
+<div class="modal" id="settingsModal">
+  <div class="mcard">
+    <h3>Settings & Security</h3>
+    <div style="display:grid;gap:8px;margin-top:12px">
+      <label>Nama pasangan (tampilkan)</label>
+      <input id="settingsNames" class="input" placeholder="Muhammad Rafli ❤️ Melda" />
+      <label>Ubah password (min 4)</label>
+      <input id="settingsPw" type="password" class="input" placeholder="Ganti password" />
+      <label>Hero image URL</label>
+      <input id="settingsHero" class="input" placeholder="URL gambar hero (opsional)" />
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="closeSettingsBtn" class="ghost small">Batal</button>
+        <button id="saveSettingsBtn" class="bigbtn small">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- External scripts -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+/* ---------- STORAGE KEYS ---------- */
+const K_PHOTOS = 'km_photos_v2';
+const K_TIMELINE = 'km_timeline_v2';
+const K_SETTINGS = 'km_settings_v2';
+const K_ALBUMS = 'km_albums_v2';
+const K_DIARY = 'km_diary_v2';
+const K_PINS = 'km_pins_v2';
+const K_REC = 'km_recs_v2';
+const K_QA = 'km_qa_v1';
+const K_CAPS = 'km_caps_v1';
+
+/* ---------- DEFAULTS ---------- */
+const defaultSettings = {
+  names: "Muhammad Rafli ❤️ Melda",
+  password: "love123",
+  hero: "",
+  youtube: ""
+};
+
+/* ---------- UTIL ---------- */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def } catch(e){ return def } };
+const id = () => Math.random().toString(36).slice(2,9);
+
+/* ---------- APP STATE ---------- */
+let photos = load(K_PHOTOS, []); // {id, src, date, album}
+let timeline = load(K_TIMELINE, []);
+let settings = load(K_SETTINGS, defaultSettings);
+let albums = load(K_ALBUMS, []);
+let diary = load(K_DIARY, []);
+let pins = load(K_PINS, []);
+let recs = load(K_REC, []);
+let qa = load(K_QA, {}); // single QA for games
+let caps = load(K_CAPS, []);
+
+/* ---------- INIT UI ---------- */
+function init(){
+  // hero
+  if(settings.hero) $('#heroPreview').src = settings.hero;
+  else if(photos[0]) $('#heroPreview').src = photos[0].src;
+
+  renderGallery();
+  renderTimeline();
+  renderAlbums();
+  loadSettingsToUI();
+  renderDiaryList();
+  initMap();
+  renderPins();
+  renderRecs();
+  renderCapsuleArea();
+  renderChat();
+
+  // attach nav scroll
+  document.querySelectorAll('[data-scroll]').forEach(btn=>{
+    btn.addEventListener('click', ()=> {
+      const sel = btn.getAttribute('data-scroll');
+      const el = document.querySelector(sel);
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  // sakura
+  startSakura();
+
+  // events
+  $('#uploadBtn').addEventListener('click', ()=> $('#fileInput').click());
+  $('#fileInput').addEventListener('change', handleFileUpload);
+  $('#createAlbumBtn').addEventListener('click', createAlbum);
+  $('#searchPhoto').addEventListener('input', renderGallery);
+  $('#addTimelineBtn').addEventListener('click', addTimeline);
+  $('#clearTimelineBtn').addEventListener('click', ()=>{
+    if(confirm('Hapus semua timeline?')) { timeline=[]; save(K_TIMELINE,timeline); renderTimeline(); }
+  });
+
+  $('#btnSlideshow').addEventListener('click', openSlideshow);
+  $('#btnRecord').addEventListener('click', ()=> $('#voiceSection').scrollIntoView({behavior:'smooth'}));
+  $('#btnAddPhoto').addEventListener('click', ()=> $('#fileInput').click());
+
+  $('#setYt').addEventListener('click', ()=> {
+    const v = $('#ytInput').value.trim();
+    const vid = extractYT(v);
+    if(!vid){ alert('Link YouTube tidak valid'); return; }
+    settings.youtube = vid; save(K_SETTINGS, settings);
+    setYT(vid);
+    alert('YouTube disimpan');
+  });
+  $('#showYtPreview').addEventListener('click', ()=> {
+    const frame = $('#ytFrame');
+    if(frame.style.visibility === 'hidden'){ frame.style.width='320px'; frame.style.height='180px'; frame.style.visibility='visible'; }
+    else { frame.style.width='0'; frame.style.height='0'; frame.style.visibility='hidden'; }
+  });
+  $('#muteToggle').addEventListener('click', ()=> {
+    // can't mute iframe directly; just toggle visibility cue
+    const f = $('#ytFrame');
+    if(f.dataset.muted==='1'){ f.dataset.muted='0'; alert('Mute off (note: iframe mute limited)'); }
+    else { f.dataset.muted='1'; alert('Mute on (some browsers ignore)'); }
+  });
+
+  $('#setAnnivBtn').addEventListener('click', ()=> {
+    const val = $('#annivInput').value;
+    if(!val){ alert('Pilih tanggal'); return; }
+    settings.anniversary = val; save(K_SETTINGS, settings);
+    alert('Tanggal tersimpan'); updateCountdown();
+  });
+
+  $('#addPinBtn').addEventListener('click', addPinFromInput);
+
+  $('#saveDiary').addEventListener('click', saveDiary);
+  $('#viewDiary').addEventListener('click', ()=> {
+    const list = diary.slice().sort((a,b)=>b.date.localeCompare(a.date));
+    alert('Diary tersimpan:\n' + list.map(d=>`${d.date} — ${d.text}`).join('\n'));
+  });
+
+  $('#sendChat').addEventListener('click', sendChat);
+
+  $('#saveQA').addEventListener('click', ()=> {
+    const q = $('#guessQ').value.trim(), a = $('#guessA').value.trim();
+    if(!q||!a) return alert('Isi pertanyaan & jawaban pasangan');
+    qa = {q,a}; save(K_QA, qa); alert('Jawaban pasangan disimpan (disembunyikan)');
+  });
+  $('#playGuess').addEventListener('click', playGuess);
+
+  $('#puzzleRange').addEventListener('input', (e)=> {
+    $('#puzzleCover').style.width = e.target.value + '%';
+  });
+
+  $('#saveCapsule').addEventListener('click', saveCapsule);
+  $('#openCapsule').addEventListener('click', openCapsule);
+
+  // recorder
+  $('#startRec').addEventListener('click', startRecording);
+  $('#stopRec').addEventListener('click', stopRecording);
+  $('#playRec').addEventListener('click', playLastRec);
+  $('#saveRecBtn').addEventListener('click', saveLastRec);
+
+  $('#genAi').addEventListener('click', genAiLetter);
+  $('#saveAi').addEventListener('click', ()=> {
+    const text = $('#aiOut').value.trim();
+    if(!text) return alert('Hasil kosong');
+    timeline.push({id:id(), text, date: new Date().toISOString()});
+    save(K_TIMELINE, timeline); renderTimeline();
+    alert('Surat tersimpan ke Timeline');
+  });
+
+  // settings modal
+  $('#openSettings').addEventListener('click', ()=> $('#settingsModal').style.display='flex');
+  $('#closeSettingsBtn').addEventListener('click', ()=> $('#settingsModal').style.display='none');
+  $('#saveSettingsBtn').addEventListener('click', ()=> {
+    settings.names = $('#settingsNames').value || settings.names;
+    const pw = $('#settingsPw').value.trim(); if(pw && pw.length>=4) settings.password = pw;
+    settings.hero = $('#settingsHero').value || settings.hero;
+    save(K_SETTINGS, settings); $('#settingsModal').style.display='none'; applySettings();
+    alert('Settings disimpan');
+  });
+
+  // load stored youtube
+  if(settings.youtube) setYT(settings.youtube);
+
+  // countdown tick
+  setInterval(updateCountdown, 1000);
+
+  // keyboard save
+  window.addEventListener('keydown', e=>{
+    if(e.ctrlKey && e.key==='s'){ e.preventDefault(); quickSave(); alert('Tersimpan'); }
+  });
+}
+document.addEventListener('DOMContentLoaded', init);
+
+/* ---------- Gallery functions ---------- */
+function handleFileUpload(e){
+  const f = e.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const src = ev.target.result;
+    photos.push({id:id(), src, date: new Date().toISOString(), album: null});
+    save(K_PHOTOS, photos); renderGallery();
+    if(!$('#heroPreview').src) $('#heroPreview').src = src;
+    alert('Foto tersimpan');
+  };
+  reader.readAsDataURL(f);
+  e.target.value = '';
+}
+
+function renderGallery(){
+  const grid = $('#galleryGrid'); grid.innerHTML='';
+  const q = $('#searchPhoto').value.trim().toLowerCase();
+  const sel = $('#albumSel').value;
+  const filtered = photos.filter(p=>{
+    if(sel !== '__all' && p.album !== sel) return false;
+    if(!q) return true;
+    return (p.date || '').toLowerCase().includes(q);
+  });
+  $('#countPhotos').innerText = filtered.length + ' foto';
+  filtered.slice().reverse().forEach(p=>{
+    const div = document.createElement('div'); div.className='photo';
+    // include delete button with data-id
+    div.innerHTML = `
+      <img src="${p.src}" alt="">
+      <div class="meta">${new Date(p.date).toLocaleDateString()}</div>
+      <button class="ghost small" style="position:absolute;right:8px;top:8px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.04);color:var(--accent-2);font-size:12px;" onclick="deleteItem('photo','${p.id}', this.parentElement)">Hapus</button>
+    `;
+    div.addEventListener('click', (ev)=> {
+      // prevent click propagation when clicking delete button
+      if(ev.target.tagName.toLowerCase() === 'button') return;
+      openPhotoViewer(p);
+    });
+    grid.appendChild(div);
+  });
+}
+
+/* Universal delete function:
+   type: 'photo' | 'timeline' | 'diary' | 'pin' | 'rec' | 'capsule' | 'chat'
+   id: item id in array
+   domElement: optional DOM element (if provided we animate it directly)
+*/
+function deleteItem(type, itemId, domElement){
+  // choose array & key mapping
+  let arrKey, arr;
+  switch(type){
+    case 'photo': arrKey = K_PHOTOS; arr = photos; break;
+    case 'timeline': arrKey = K_TIMELINE; arr = timeline; break;
+    case 'diary': arrKey = K_DIARY; arr = diary; break;
+    case 'pin': arrKey = K_PINS; arr = pins; break;
+    case 'rec': arrKey = K_REC; arr = recs; break;
+    case 'capsule': arrKey = K_CAPS; arr = caps; break;
+    case 'chat': arrKey = 'km_chat_v1'; arr = load(arrKey, []); break;
+    default: return;
+  }
+
+  // find index
+  const idx = arr.findIndex(x => x.id === itemId);
+  if(idx === -1){ // fallback: for chat messages maybe match by date
+    // try match by date string if itemId is date-like
+    // if not found, just remove and re-render
+  }
+
+  // if no domElement provided, try to find a DOM node to animate
+  let dom = domElement;
+  if(!dom){
+    // attempt to locate DOM by dataset-id attributes we set (if any)
+    dom = document.querySelector(`[data-id="${itemId}"]`);
+    if(!dom){
+      // fallback for timeline: find nth child by index
+      // We'll just remove immediately if no DOM for animation
+    }
+  }
+
+  // If DOM exists -> animate
+  if(dom){
+    // add delete class
+    dom.classList.add('delete-anim');
+
+    // create a few sakura petals inside dom for effect
+    for(let i=0;i<6;i++){
+      const petal = document.createElement('div');
+      petal.className = 'sakura-petal';
+      // random pos within dom
+      const w = dom.offsetWidth || 80;
+      const h = dom.offsetHeight || 80;
+      petal.style.left = (10 + Math.random()*(w-20)) + 'px';
+      petal.style.top = (10 + Math.random()*(h-20)) + 'px';
+      petal.style.transform = `rotate(${Math.random()*360}deg)`;
+      dom.appendChild(petal);
+      setTimeout(()=> petal.remove(), 900);
+    }
+
+    // after animation duration, remove from data & re-render
+    setTimeout(()=> {
+      // remove from array and save
+      if(type === 'chat'){ // chat stored via different key
+        let chatArr = load(arrKey, []);
+        chatArr = chatArr.filter(x => x.id !== itemId);
+        save(arrKey, chatArr);
+      } else {
+        arr.splice(idx, 1);
+        save(arrKey, arr);
+      }
+      // re-render corresponding lists
+      switch(type){
+        case 'photo': renderGallery(); break;
+        case 'timeline': renderTimeline(); break;
+        case 'diary': renderDiaryList(); break;
+        case 'pin': renderPins(); break;
+        case 'rec': renderRecs(); break;
+        case 'capsule': renderCapsuleArea(); break;
+        case 'chat': renderChat(); break;
+      }
+    }, 600);
+  } else {
+    // no dom -> immediate removal
+    if(type === 'chat'){
+      let chatArr = load(arrKey, []);
+      chatArr = chatArr.filter(x => x.id !== itemId);
+      save(arrKey, chatArr);
+      renderChat();
+    } else {
+      if(idx !== -1){
+        arr.splice(idx, 1);
+        save(arrKey, arr);
+      }
+      // render update
+      switch(type){
+        case 'photo': renderGallery(); break;
+        case 'timeline': renderTimeline(); break;
+        case 'diary': renderDiaryList(); break;
+        case 'pin': renderPins(); break;
+        case 'rec': renderRecs(); break;
+        case 'capsule': renderCapsuleArea(); break;
+        case 'chat': renderChat(); break;
+      }
+    }
+  }
+}
+
+/* ---------- Photo viewer (set hero or delete) ---------- */
+function openPhotoViewer(p){
+  if(confirm('Set sebagai hero? Klik Cancel untuk hapus foto.')){ settings.hero = p.src; save(K_SETTINGS, settings); $('#heroPreview').src = p.src; alert('Hero diubah'); }
+  else {
+    if(confirm('Hapus foto?')) {
+      // find DOM element with this photo id and delete
+      const node = document.querySelector(`#galleryGrid .photo img[src="${p.src.replace(/"/g,'\\"')}"]`);
+      // try to find parent element
+      const parent = node ? node.parentElement : null;
+      deleteItem('photo', p.id, parent);
+    }
+  }
+}
+
+/* ---------- Timeline ---------- */
+function addTimeline(){
+  const t = $('#timelineText').value.trim(); if(!t) return alert('Tulis ceritanya');
+  timeline.push({id:id(), text:t, date:new Date().toISOString()});
+  save(K_TIMELINE, timeline); $('#timelineText').value=''; renderTimeline();
+}
+function renderTimeline(){
+  const area = $('#timelineList'); area.innerHTML='';
+  timeline.slice().reverse().forEach(it=>{
+    const el = document.createElement('div'); el.className='timeline-item';
+    el.setAttribute('data-id', it.id);
+    el.innerHTML = `<div style="font-size:12px;color:var(--muted)">${new Date(it.date).toLocaleString()}</div>
+      <div style="margin-top:6px">${escapeHtml(it.text)}</div>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button class="ghost small" onclick="deleteItem('timeline','${it.id}', this.closest('.timeline-item'))">Hapus</button>
+      </div>
+    `;
+    area.appendChild(el);
+  });
+}
+
+/* ---------- Albums ---------- */
+function createAlbum(){
+  const name = prompt('Nama album:'); if(!name) return;
+  const a = {id:id(), name}; albums.push(a); save(K_ALBUMS, albums); renderAlbums();
+}
+function renderAlbums(){
+  const sel = $('#albumSel'); sel.innerHTML = '<option value="__all">Semua Album</option>';
+  albums.forEach(a => {
+    const opt = document.createElement('option'); opt.value=a.id; opt.text=a.name; sel.appendChild(opt);
+  });
+}
+
+/* ---------- Slideshow ---------- */
+let slideTimer = null;
+function openSlideshow(){
+  if(photos.length===0){ alert('Belum ada foto'); return; }
+  const area = document.createElement('div');
+  area.style.position='fixed'; area.style.inset=0; area.style.background='rgba(2,2,2,0.95)'; area.style.display='grid'; area.style.placeItems='center'; area.style.zIndex=9999;
+  const img = document.createElement('img'); img.style.maxWidth='90%'; img.style.maxHeight='90%'; img.style.borderRadius='10px';
+  let idx = 0;
+  img.src = photos[idx].src;
+  area.appendChild(img);
+  document.body.appendChild(area);
+  slideTimer = setInterval(()=>{ idx=(idx+1)%photos.length; img.src=photos[idx].src; }, 3500);
+  area.addEventListener('click', ()=> { clearInterval(slideTimer); area.remove(); });
+}
+
+/* ---------- CHAT ---------- */
+function renderChat(){ $('#chatBox').innerHTML=''; let msgs = load('km_chat_v1', []); msgs.forEach(m=>{ const b = document.createElement('div'); b.className='bubble ' + (m.from==='me'?'me':'bot'); b.setAttribute('data-id', m.id); b.innerHTML = `<div style="white-space:pre-wrap">${m.text}</div><div style="margin-top:6px"><button class="ghost small" onclick="deleteItem('chat','${m.id}', this.closest('.bubble'))">Hapus</button></div>`; $('#chatBox').appendChild(b); }); $('#chatBox').scrollTop = $('#chatBox').scrollHeight; }
+function sendChat(){ const t = $('#chatInput').value.trim(); if(!t) return; appendChat('me', t); $('#chatInput').value=''; setTimeout(()=> botReply(t), 700); }
+function appendChat(from, text){ const msgs = load('km_chat_v1', []); const msgObj = {id: id(), from, text, date: new Date().toISOString()}; msgs.push(msgObj); save('km_chat_v1', msgs); renderChat(); }
+function botReply(userText){ const replies = ["Aku selalu ingat saat itu...","Hati ini berbunga karena kamu 🌸","Kamu membuat hari-hariku lebih hangat","Mau lihat slideshow? klik Mulai"]; let r = replies[Math.floor(Math.random()*replies.length)]; if(userText.toLowerCase().includes('maaf')) r = "Tidak apa — kita bisa mulai lagi 💖"; appendChat('bot', r); }
+
+/* ---------- MAP (Leaflet) ---------- */
+let map, markerLayer;
+function initMap(){
+  map = L.map('map', {center: [-2.5489,118.0149], zoom: 3, zoomControl:false, attributionControl:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+  markerLayer = L.layerGroup().addTo(map);
+  map.on('click', (e)=> {
+    map.setView(e.latlng, 13);
+    const name = prompt('Nama lokasi untuk pin ini:');
+    if(name) {
+      const p = {id:id(), name, lat:e.latlng.lat, lng:e.latlng.lng, date:new Date().toISOString()};
+      pins.push(p); save(K_PINS, pins); renderPins();
+    }
+  });
+}
+function addPinFromInput(){
+  const name = $('#locName').value.trim(); if(!name) return alert('Isi nama lokasi');
+  const center = map.getCenter();
+  const p = {id:id(), name, lat:center.lat, lng:center.lng, date:new Date().toISOString()};
+  pins.push(p); save(K_PINS, pins); renderPins(); alert('Pin ditambahkan di pusat peta');
+}
+function renderPins(){
+  markerLayer.clearLayers();
+  pins.forEach(p=>{
+    // popup with delete button
+    const popupHtml = `<b>${escapeHtml(p.name)}</b><div style="font-size:12px;color:var(--muted)">${new Date(p.date).toLocaleDateString()}</div><div style="margin-top:8px"><button class="ghost small" onclick="deleteItem('pin','${p.id}')">Hapus Pin</button></div>`;
+    const mk = L.marker([p.lat,p.lng]).addTo(markerLayer).bindPopup(popupHtml);
+  });
+}
+
+/* ---------- DIARY ---------- */
+function saveDiary(){
+  const d = $('#diaryDate').value || new Date().toISOString().slice(0,10);
+  const text = $('#diaryText').value.trim(); if(!text) return alert('Tulis diary dulu');
+  diary.push({id:id(), date:d, text}); save(K_DIARY, diary); $('#diaryText').value=''; alert('Diary disimpan'); renderDiaryList();
+}
+function renderDiaryList(){
+  const area = $('#diaryList'); area.innerHTML='';
+  diary.slice().reverse().forEach(it=>{
+    const el = document.createElement('div'); el.style.padding='8px 0'; el.setAttribute('data-id', it.id);
+    el.innerHTML = `<div style="font-size:12px;color:var(--muted)">${it.date}</div><div style="margin-top:6px">${escapeHtml(it.text)}</div><div style="margin-top:6px"><button class="ghost small" onclick="deleteItem('diary','${it.id}', this.closest('div'))">Hapus</button></div>`;
+    area.appendChild(el);
+  });
+}
+
+/* ---------- Guess game ---------- */
+function playGuess(){
+  const q = qa.q, a = qa.a;
+  if(!q||!a) return alert('Belum ada soal pasangan, simpan dulu di samping.');
+  const ans = prompt(q + '\nTebakanmu:');
+  if(ans === null) return;
+  const ok = ans.trim().toLowerCase() === a.trim().toLowerCase();
+  $('#guessResult').innerText = ok ? 'Tebakan benar! ❤️' : 'Salah, jawabannya: ' + a;
+}
+
+/* ---------- Capsule ---------- */
+function saveCapsule(){
+  const date = $('#capsuleUnlock').value; const text = $('#capsuleText').value.trim();
+  if(!date || !text) return alert('Isi tanggal & pesan');
+  caps.push({id:id(), unlock:date, text, created: new Date().toISOString()});
+  save(K_CAPS, caps); $('#capsuleText').value=''; $('#capsuleUnlock').value=''; renderCapsuleArea(); alert('Capsule tersimpan');
+}
+function openCapsule(){
+  const now = new Date();
+  const available = caps.filter(c => new Date(c.unlock + 'T00:00:00') <= now);
+  if(available.length===0) return alert('Belum ada capsule yang bisa dibuka');
+  const html = available.map(c=> `— ${new Date(c.created).toLocaleDateString()} → ${new Date(c.unlock).toLocaleDateString()}:\\n${c.text}`).join('\\n\\n');
+  alert(html);
+}
+function renderCapsuleArea(){
+  const area = $('#capsuleArea'); area.innerHTML = '';
+  if(caps.length===0) { area.innerText = 'Belum ada capsule.'; return; }
+  caps.slice().reverse().forEach(c=>{
+    const el = document.createElement('div'); el.style.padding='8px 0'; el.style.borderBottom='1px solid rgba(255,255,255,0.02)';
+    el.setAttribute('data-id', c.id);
+    el.innerHTML = `<div style="font-size:13px">${new Date(c.created).toLocaleDateString()} — unlock: ${new Date(c.unlock).toLocaleDateString()}</div><div style="margin-top:6px">${escapeHtml(c.text)}</div><div style="margin-top:6px"><button class="ghost small" onclick="deleteItem('capsule','${c.id}', this.closest('div'))">Hapus</button></div>`;
+    area.appendChild(el);
+  });
+}
+
+/* ---------- Recorder (MediaRecorder) ---------- */
+let mediaRec=null, recordedBlobs=[], lastBlobUrl='';
+async function startRecording(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('Browser tidak mendukung perekaman.');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRec = new MediaRecorder(stream);
+    recordedBlobs = [];
+    mediaRec.ondataavailable = e=> { if(e.data && e.data.size > 0) recordedBlobs.push(e.data); };
+    mediaRec.onstop = ()=> {
+      const blob = new Blob(recordedBlobs, {type:'audio/webm'});
+      lastBlobUrl = URL.createObjectURL(blob);
+      $('#recList').innerText = 'Rekaman siap (Play/Save).';
+    };
+    mediaRec.start();
+    alert('Rekaman dimulai');
+  } catch(err){ alert('Gagal akses mikrofon: ' + err.message); }
+}
+function stopRecording(){ if(mediaRec && mediaRec.state !== 'inactive'){ mediaRec.stop(); alert('Rekaman dihentikan'); } }
+function playLastRec(){ if(!lastBlobUrl) return alert('Belum ada rekaman'); const a = new Audio(lastBlobUrl); a.play(); }
+function saveLastRec(){ if(!lastBlobUrl) return alert('Belum ada rekaman'); const blob = new Blob(recordedBlobs, {type:'audio/webm'}); const reader = new FileReader(); reader.onload=()=> { const dataURL = reader.result; recs.push({id:id(), date:new Date().toISOString(), data: dataURL}); save(K_REC, recs); renderRecs(); alert('Rekaman disimpan'); }; reader.readAsDataURL(blob); }
+function renderRecs(){ const area = $('#recList'); area.innerHTML=''; recs.slice().reverse().forEach(r=>{ const div = document.createElement('div'); div.style.padding='6px 0'; div.setAttribute('data-id', r.id); div.innerHTML = `<div style="font-size:12px;color:var(--muted)">${new Date(r.date).toLocaleString()}</div><audio controls src="${r.data}" style="width:100%"></audio><div style="margin-top:6px"><button class="ghost small" onclick="deleteItem('rec','${r.id}', this.closest('div'))">Hapus</button></div>`; area.appendChild(div); }); }
+
+/* ---------- AI Generator (templated) ---------- */
+function genAiLetter(){
+  const name = $('#aiName').value.trim() || 'Sayang';
+  const tone = ($('#aiTone').value || 'romantis').toLowerCase();
+  const templates = {
+    romantis: [
+      `Untuk ${name}, setiap detik bersamamu adalah melodi indah. Aku merindu senyummu, tawa kecilmu, dan cara kamu membuat hari-hariku berwarna. Denganmu aku merasa pulang.`,
+      `Kepada ${name}, ketika aku menatap langit malam, setiap bintang mengingatkanku pada matamu. Terima kasih telah menjadi alasan aku tersenyum setiap hari. Aku mencintaimu.`
+    ],
+    puitis: [
+      `Pada ${name}—kau laksana musim semi yang tak kunjung selesai; bunga bermekaran di hatiku setiap kali namamu kusebut.`,
+      `Untuk ${name}, di antara kata-kata yang bisu, aku menenun untaian rinduku menjadi puisi yang kukirim padamu malam ini.`
+    ],
+    lucu: [
+      `Halo ${name}, aku lupa kapan terakhir kali kupaksa memasak... tapi aku ingat kamu hebat membuat hatiku hangat (dan mie instan juga enak!).`,
+      `${name}, jika sayang bisa dimakan, kita akan kelebihan berat badan — karena aku selalu makan sayang darimu!`
+    ]
+  };
+  const pool = templates[tone] || templates['romantis'];
+  $('#aiOut').value = pool[Math.floor(Math.random()*pool.length)];
+}
+
+/* ---------- YouTube helpers ---------- */
+function extractYT(url){
+  if(!url) return null;
+  url = url.trim();
+  if(/^[a-zA-Z0-9_-]{6,}$/.test(url)) return url;
+  let m = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+  if(m) return m[1];
+  m = url.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+  if(m) return m[1];
+  m = url.match(/embed\/([a-zA-Z0-9_-]{6,})/);
+  if(m) return m[1];
+  return null;
+}
+function setYT(vid){
+  $('#ytFrame').src = `https://www.youtube.com/embed/${vid}?autoplay=1&loop=1&playlist=${vid}&controls=1&rel=0`;
+}
+
+/* ---------- Countdown ---------- */
+function updateCountdown(){
+  const el = $('#countdownDisplay');
+  if(!settings.anniversary){ el.innerText = 'Belum di-set'; return; }
+  const now = new Date();
+  const d = new Date(settings.anniversary + 'T00:00:00');
+  let next = new Date(d); next.setFullYear(now.getFullYear());
+  if(next < now) next.setFullYear(now.getFullYear()+1);
+  const diff = next - now;
+  const days = Math.floor(diff / (1000*60*60*24));
+  const hours = Math.floor(diff/(1000*60*60)) % 24;
+  const mins = Math.floor(diff/(1000*60)) % 60;
+  el.innerText = `${days} hari ${hours}j ${mins}m`;
+}
+
+/* ---------- Settings ---------- */
+function loadSettingsToUI(){
+  $('#settingsNames').value = settings.names || defaultSettings.names;
+  $('#settingsPw').value = '';
+  $('#settingsHero').value = settings.hero || '';
+  if(settings.hero) $('#heroPreview').src = settings.hero;
+  if(settings.anniversary) $('#annivInput').value = settings.anniversary;
+  if(settings.youtube) $('#ytInput').value = settings.youtube;
+}
+function applySettings(){ document.title = (settings.names || defaultSettings.names) + ' — Kenangan Kita'; $('#heroPreview').src = settings.hero || $('#heroPreview').src; }
+
+/* ---------- Quick save ---------- */
+function quickSave(){ save(K_PHOTOS, photos); save(K_TIMELINE, timeline); save(K_SETTINGS, settings); save(K_ALBUMS, albums); save(K_DIARY, diary); save(K_PINS, pins); save(K_REC, recs); save(K_QA, qa); save(K_CAPS, caps); }
+
+/* ---------- Helpers ---------- */
+function escapeHtml(s){ return s.replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+/* ---------- Sakura animation ---------- */
+function startSakura(){
+  const canvas = document.getElementById('sakura');
+  const ctx = canvas.getContext('2d');
+  function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  const petals = [];
+  function Petal(){ this.x = Math.random()*canvas.width; this.y = -10 - Math.random()*canvas.height; this.size = 6+Math.random()*14; this.speed = 0.5+Math.random()*1.8; this.spin = (Math.random()-0.5)*0.05; this.rot = Math.random()*Math.PI*2; this.color = `rgba(255, ${120 + Math.floor(Math.random()*100)}, ${150 + Math.floor(Math.random()*100)}, ${0.7 + Math.random()*0.3})`; }
+  Petal.prototype.update = function(){ this.y += this.speed; this.x += Math.sin(this.y/40)*0.6; this.rot += this.spin; if(this.y > canvas.height + 30){ this.y = -40; this.x = Math.random()*canvas.width; } }
+  Petal.prototype.draw = function(){ ctx.save(); ctx.translate(this.x,this.y); ctx.rotate(this.rot); ctx.fillStyle = this.color; ctx.beginPath(); ctx.ellipse(0,0,this.size,this.size*0.6, Math.PI/6,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+  for(let i=0;i<80;i++) petals.push(new Petal());
+  function loop(){ ctx.clearRect(0,0,canvas.width,canvas.height); if(Math.random()<0.6) petals.push(new Petal()); petals.forEach((p,i)=>{ p.update(); p.draw(); if(petals.length>300) petals.shift(); }); requestAnimationFrame(loop); }
+  loop();
+}
+
+/* ---------- Render recs on load ---------- */
+function renderRecs(){ const area = $('#recList'); area.innerHTML=''; recs.slice().reverse().forEach(r=>{ const div = document.createElement('div'); div.style.padding='6px 0'; div.setAttribute('data-id', r.id); div.innerHTML = `<div style="font-size:12px;color:var(--muted)">${new Date(r.date).toLocaleString()}</div><audio controls src="${r.data}" style="width:100%"></audio><div style="margin-top:6px"><button class="ghost small" onclick="deleteItem('rec','${r.id}', this.closest('div'))">Hapus</button></div>`; area.appendChild(div); }); }
+
+/* ---------- Render Pins initial ---------- */
+function renderPins(){ if(typeof markerLayer !== 'undefined' && markerLayer) markerLayer.clearLayers(); if(window.L && map && pins.length>0){ pins.forEach(p=>{ L.marker([p.lat,p.lng]).addTo(markerLayer).bindPopup(`<b>${escapeHtml(p.name)}</b><div style="font-size:12px;color:var(--muted)">${new Date(p.date).toLocaleDateString()}</div><div style="margin-top:8px"><button class="ghost small" onclick="deleteItem('pin','${p.id}')">Hapus Pin</button></div>`); }); } }
+
+/* ---------- Final bootstrap call to prepare early UI ---------- */
+(function(){ /* quick load items into UI */ })();
+
+</script>
+</body>
+</html>
